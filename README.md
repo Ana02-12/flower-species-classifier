@@ -20,9 +20,9 @@ This project solves this problem with image classification: a user uploads a pho
 Python, PyTorch, FastAPI, Docker
 
 ## Roadmap
-- [х] 01. Project setup
-- [х] 02. Exploratory data analysis
-- [ ] 03. Data preparation and augmentation
+- [x] 01. Project setup
+- [x] 02. Exploratory data analysis
+- [x] 03. Data preparation and augmentation
 - [ ] 04. Custom CNN
 - [ ] 05. ResNet18 transfer learning and fine-tuning
 - [ ] 06. Model comparison
@@ -35,4 +35,8 @@ Python, PyTorch, FastAPI, Docker
 ## Progress
 - **01. Project setup:** created the GitHub repo with the folder structure (`notebooks/`, `src/`, `app/`, `models/`) and `requirements.txt`; linked the Kaggle notebook to GitHub; checked the GPU environment (PyTorch 2.11, CUDA available); fixed the random seed.
 - **02. Exploratory data analysis:** the dataset has 12,753 train, 3,712 val and 7,382 test images (224x224, TFRecord); 104 classes, strongly imbalanced (18-782 images per class, median 88), with similar distribution in train and val. Because of the imbalance we will track macro F1 and test class weights; images vary in scale and background, so augmentation is planned.
+### Stage 03. Data preparation and augmentations
+- TFRecords are read once with TensorFlow; JPEG bytes are kept in memory and decoded by a PyTorch `Dataset`.
+- Added training augmentations (random resized crop, flip, rotation, color jitter) and ImageNet normalization.
+- Created train and validation `DataLoader`s (batch size 64) and computed softened class weights.
 - 
