@@ -23,7 +23,7 @@ Python, PyTorch, FastAPI, Docker
 - [x] 01. Project setup
 - [x] 02. Exploratory data analysis
 - [x] 03. Data preparation and augmentation
-- [ ] 04. Custom CNN
+- [x] 04. Custom CNN
 - [ ] 05. ResNet18 transfer learning and fine-tuning
 - [ ] 06. Model comparison
 - [ ] 07. Final pipeline: `train.py` and `predict.py`
@@ -39,4 +39,4 @@ Python, PyTorch, FastAPI, Docker
 - TFRecords are read once with TensorFlow; JPEG bytes are kept in memory and decoded by a PyTorch `Dataset`.
 - Added training augmentations (random resized crop, flip, rotation, color jitter) and ImageNet normalization.
 - Created train and validation `DataLoader`s (batch size 64) and computed softened class weights.
-- 
+**Stage 04. Custom CNN.** Built a CNN with five convolutional blocks and trained it for 20 epochs with and without class weights (AdamW, cosine schedule, mixed precision). Tracked accuracy and macro F1 on validation. Best macro F1 is about 0.54 for both variants; accuracy is 0.63 without weights and 0.59 with weights. The F1 difference is within run-to-run noise. Best checkpoints are saved in `models/`.
