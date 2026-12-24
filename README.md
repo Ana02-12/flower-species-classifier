@@ -24,7 +24,7 @@ Python, PyTorch, FastAPI, Docker
 - [x] 02. Exploratory data analysis
 - [x] 03. Data preparation and augmentation
 - [x] 04. Custom CNN
-- [ ] 05. ResNet18 transfer learning and fine-tuning
+- [x] 05. ResNet18 transfer learning and fine-tuning
 - [ ] 06. Model comparison
 - [ ] 07. Final pipeline: `train.py` and `predict.py`
 - [ ] 08. FastAPI service
@@ -40,3 +40,8 @@ Python, PyTorch, FastAPI, Docker
 - Added training augmentations (random resized crop, flip, rotation, color jitter) and ImageNet normalization.
 - Created train and validation `DataLoader`s (batch size 64) and computed softened class weights.
 **Stage 04. Custom CNN.** Built a CNN with five convolutional blocks and trained it for 20 epochs with and without class weights (AdamW, cosine schedule, mixed precision). Tracked accuracy and macro F1 on validation. Best macro F1 is about 0.54 for both variants; accuracy is 0.63 without weights and 0.59 with weights. The F1 difference is within run-to-run noise. Best checkpoints are saved in `models/`.
+### Stage 05. ResNet18 transfer learning
+- Trained a new 104-class head on a frozen ImageNet ResNet18 for 5 epochs (validation macro F1 0.679).
+- Fine-tuned the whole network for 10 epochs with learning rate 1e-4: macro F1 0.888, accuracy 0.896.
+- Class weights gave no improvement, so the unweighted fine-tuned model (`models/resnet18_finetuned.pth`) was selected.
+- 
