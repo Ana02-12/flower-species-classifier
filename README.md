@@ -27,7 +27,7 @@ Python, PyTorch, FastAPI, Docker
 - [x] 05. ResNet18 transfer learning and fine-tuning
 - [x] 06. Model comparison
 - [x] 07. Final pipeline: `train.py` and `predict.py`
-- [ ] 08. FastAPI service
+- [x] 08. FastAPI service
 - [ ] 09. Docker
 - [ ] 10. Cloud deployment
 - [ ] 11. Documentation and submission
@@ -59,3 +59,19 @@ Install: `pip install -r requirements.txt` for prediction, `pip install -r requi
 python src/predict.py path/to/image.jpg
 python src/train.py --data-dir path/to/tfrecords-jpeg-224x224
 ```
+### 08. FastAPI service
+
+- Added `app/main.py`: the model and class names are loaded once at startup.
+- `GET /health` checks that the service is running.
+- `POST /predict` accepts an image file and returns the top 5 classes with probabilities.
+- Files that are not valid images are rejected with HTTP 400.
+- Tested locally through the Swagger UI (`/docs`).
+
+Run the service from the project root:
+
+```powershell
+pip install -r requirements.txt
+python -m uvicorn app.main:app
+```
+
+Then open http://127.0.0.1:8000/docs.

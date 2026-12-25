@@ -1,3 +1,6 @@
 torch==2.11.0
 torchvision==0.26.0
-pillow
+pillow==13.0.0
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
