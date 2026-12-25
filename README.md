@@ -26,7 +26,7 @@ Python, PyTorch, FastAPI, Docker
 - [x] 04. Custom CNN
 - [x] 05. ResNet18 transfer learning and fine-tuning
 - [x] 06. Model comparison
-- [ ] 07. Final pipeline: `train.py` and `predict.py`
+- [x] 07. Final pipeline: `train.py` and `predict.py`
 - [ ] 08. FastAPI service
 - [ ] 09. Docker
 - [ ] 10. Cloud deployment
@@ -49,3 +49,13 @@ Python, PyTorch, FastAPI, Docker
 - ResNet18: accuracy 0.896, macro F1 0.888. Custom CNN: accuracy 0.626, macro F1 0.538.
 - Analyzed per-class F1, class frequency and the most frequent confusions.
 - Selected ResNet18 for deployment.
+### 07: train.py and predict.py
+- `src/train.py` reproduces the two-stage ResNet18 training (head, then the whole network) and saves the best checkpoint by validation macro F1 to `outputs/`. It was smoke-tested in Kaggle on a small subset.
+- `src/predict.py` loads `models/resnet18_finetuned.pth` and prints the top-5 classes for an image.
+- `src/class_names.json` contains the 104 class names, visually checked on selected classes.
+Install: `pip install -r requirements.txt` for prediction, `pip install -r requirements-train.txt` for training and notebooks.
+
+```bash
+python src/predict.py path/to/image.jpg
+python src/train.py --data-dir path/to/tfrecords-jpeg-224x224
+```
