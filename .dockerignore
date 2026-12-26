@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!app/
+!src/
+!models/resnet18_finetuned.pth
+**/__pycache__

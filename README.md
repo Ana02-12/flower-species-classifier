@@ -28,7 +28,7 @@ Python, PyTorch, FastAPI, Docker
 - [x] 06. Model comparison
 - [x] 07. Final pipeline: `train.py` and `predict.py`
 - [x] 08. FastAPI service
-- [ ] 09. Docker
+- [x] 09. Docker
 - [ ] 10. Cloud deployment
 - [ ] 11. Documentation and submission
 
@@ -72,6 +72,20 @@ Run the service from the project root:
 ```powershell
 pip install -r requirements.txt
 python -m uvicorn app.main:app
+```
+
+Then open http://127.0.0.1:8000/docs.
+### Stage 09: Docker
+
+- Added a `Dockerfile` based on `python:3.14-slim` with CPU-only PyTorch.
+- Added `.dockerignore` so that only the service code, requirements and the selected model are copied.
+- Built the image and checked `/health` and `/predict` inside the container.
+
+Run the service with Docker:
+
+```bash
+docker build -t flower-classifier .
+docker run --rm -p 8000:8000 flower-classifier
 ```
 
 Then open http://127.0.0.1:8000/docs.
