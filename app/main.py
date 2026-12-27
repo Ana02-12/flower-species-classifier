@@ -6,6 +6,9 @@ from PIL import Image, UnidentifiedImageError
 
 from src.predict import CLASSES_PATH, load_model, predict
 
+from pathlib import Path
+from fastapi.responses import FileResponse
+
 resources = {}
 
 
@@ -21,6 +24,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Flower Species Classifier", lifespan=lifespan)
 
+INDEX_PATH = Path(__file__).parent / "static" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(INDEX_PATH)
 
 @app.get("/health")
 def health():
