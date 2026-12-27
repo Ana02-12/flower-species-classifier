@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flower Species Classifier</title>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F5F0FA; --ink:#2E2140; --lilac:#C8A2E8; --soft:#DCC5F0; --deep:#A78BCB; --pale:#E8DDF5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 Figtree, system-ui, sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:32px 20px 48px; }
+  .garland { display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:14px; }
+  h1, .intro { text-align:center; }
+  .intro { margin-left:auto !important; margin-right:auto !important; }
+  #message:not(.error) { text-align:center; }
+  h1, h2 { font-family:"Young Serif", Georgia, serif; font-weight:400; line-height:1.15; margin:0; }
+  h1 { font-size:clamp(2rem, 6vw, 3.2rem); }
+  h2 { font-size:1.9rem; }
+  h2::first-letter { text-transform:uppercase; }
+  .intro { margin:10px 0 28px; max-width:56ch; }
+  .layout { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start; }
+  @media (max-width:720px) { .layout { grid-template-columns:1fr; } }
+
+  /* Flower-shaped window for the photo: petals around a round centre */
+  .arch { position:relative; display:block; width:100%; max-width:420px; margin:0 auto; aspect-ratio:1; cursor:pointer; }
+  .petals { position:absolute; inset:0; width:100%; height:100%; fill:var(--soft); stroke:var(--deep); stroke-width:1.5; }
+  .arch.over .petals { fill:var(--lilac); }
+  .centre { position:absolute; inset:19%; display:flex; align-items:center; justify-content:center; text-align:center;
+    overflow:hidden; border-radius:50%; background:var(--bg); border:3px dashed var(--deep); }
+  .arch:focus-within .centre { outline:3px solid var(--ink); outline-offset:3px; }
+  .arch input { position:absolute; opacity:0; width:1px; height:1px; }
+  .arch img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .centre span { padding:0 16px; font-size:.95rem; }
+  [hidden] { display:none !important; }
+
+  button { width:100%; margin-top:16px; padding:14px; border:0; border-radius:999px;
+    background:var(--lilac); color:var(--ink); font:600 1.05rem Figtree, system-ui, sans-serif; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--deep); }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  button:disabled { opacity:.5; cursor:default; }
+
+  #message { margin:0 0 16px; }
+  #message.error { background:#fff; border-left:5px solid #9B3D6E; padding:12px 16px; }
+  ol { list-style:none; margin:20px 0 0; padding:0; }
+  li { margin-bottom:14px; }
+  .row { display:flex; justify-content:space-between; gap:12px; }
+  .row span:first-child::first-letter { text-transform:uppercase; }
+  .track { height:10px; margin-top:4px; background:var(--pale); border-radius:999px; overflow:hidden; }
+  .fill { height:100%; background:var(--deep); border-radius:999px; }
+  footer { margin-top:40px; border-top:1px solid var(--soft); padding-top:16px; font-size:.95rem; }
+  a { color:var(--ink); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bloom" viewBox="0 0 200 200"><g fill="currentColor"><ellipse cx="100" cy="50" rx="34" ry="46" transform="rotate(0 100 100)"/><ellipse cx="100" cy="50" rx="34" ry="46" transform="rotate(60 100 100)"/><ellipse cx="100" cy="50" rx="34" ry="46" transform="rotate(120 100 100)"/><ellipse cx="100" cy="50" rx="34" ry="46" transform="rotate(180 100 100)"/><ellipse cx="100" cy="50" rx="34" ry="46" transform="rotate(240 100 100)"/><ellipse cx="100" cy="50" rx="34" ry="46" transform="rotate(300 100 100)"/></g><circle cx="100" cy="100" r="26" fill="#F7E3A1"/></symbol></svg>
+<main>
+  <div class="garland" aria-hidden="true"><svg width="20" height="20" style="color:var(--soft);transform:translateY(8px)"><use href="#bloom"/></svg><svg width="30" height="30" style="color:var(--lilac);transform:translateY(-2px)"><use href="#bloom"/></svg><svg width="22" height="22" style="color:var(--deep);transform:translateY(6px)"><use href="#bloom"/></svg><svg width="46" height="46" style="color:var(--lilac);transform:translateY(-6px)"><use href="#bloom"/></svg><svg width="22" height="22" style="color:var(--deep);transform:translateY(6px)"><use href="#bloom"/></svg><svg width="30" height="30" style="color:var(--lilac);transform:translateY(-2px)"><use href="#bloom"/></svg><svg width="20" height="20" style="color:var(--soft);transform:translateY(8px)"><use href="#bloom"/></svg></div>
+  <h1>Which flower is this?</h1>
+  <p class="intro">Upload a photo and the model will suggest five likely species. It knows only 104 kinds of flowers.</p>
+
+  <div class="layout">
+    <section>
+      <label class="arch" id="drop">
+        <input type="file" id="file" accept="image/*">
+        <svg class="petals" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(0 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(45 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(90 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(135 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(180 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(225 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(270 100 100)"/><ellipse cx="100" cy="42" rx="30" ry="40" transform="rotate(315 100 100)"/></svg>
+        <span class="centre">
+          <span id="hint">Choose a flower photo or drop it here</span>
+          <img id="preview" alt="Your selected photo" hidden>
+        </span>
+      </label>
+      <button id="go" disabled>Identify flower</button>
+    </section>
+
+    <section aria-live="polite">
+      <div class="garland" aria-hidden="true"><svg width="28" height="28" style="color:var(--soft);transform:translateY(6px)"><use href="#bloom"/></svg><svg width="44" height="44" style="color:var(--lilac);transform:translateY(-4px)"><use href="#bloom"/></svg><svg width="28" height="28" style="color:var(--deep);transform:translateY(6px)"><use href="#bloom"/></svg></div>
+      <p id="message">Your results will appear here.</p>
+      <div id="result" hidden>
+        <h2 id="best"></h2>
+        <ol id="list"></ol>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    A ResNet18 model trained on the Petals to the Metal dataset. A photo of something else will still get a flower name.
+    <a href="/docs">API docs</a>
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let selected = null;
+
+function say(text, isError = false) {
+  $("message").textContent = text;
+  $("message").className = isError ? "error" : "";
+  $("message").hidden = !text;
+}
+
+function choose(file) {
+  if (!file) return;
+  selected = file;
+  if ($("preview").src) URL.revokeObjectURL($("preview").src);
+  $("preview").src = URL.createObjectURL(file);
+  $("preview").hidden = false;
+  $("hint").hidden = true;
+  $("result").hidden = true;
+  $("go").disabled = false;
+  say("Photo is ready. Press “Identify flower”.");
+}
+
+$("file").addEventListener("change", e => choose(e.target.files[0]));
+
+$("preview").addEventListener("error", () => {
+  $("preview").hidden = true;
+  $("hint").hidden = false;
+  $("hint").textContent = "No preview for this file. Try a JPG or PNG photo.";
+});
+
+["dragenter", "dragover"].forEach(name => $("drop").addEventListener(name, e => {
+  e.preventDefault();
+  $("drop").classList.add("over");
+}));
+["dragleave", "drop"].forEach(name => $("drop").addEventListener(name, e => {
+  e.preventDefault();
+  $("drop").classList.remove("over");
+}));
+$("drop").addEventListener("drop", e => choose(e.dataTransfer.files[0]));
+
+$("go").addEventListener("click", async () => {
+  const file = selected;
+  const data = new FormData();
+  data.append("file", file);
+  $("go").disabled = true;
+  $("result").hidden = true;
+  say("Looking at your photo…");
+
+  try {
+    const response = await fetch("/predict", { method: "POST", body: data });
+    if (file !== selected) return;
+    if (response.status === 400) {
+      say("This file could not be read as an image. Choose a JPG or PNG photo.", true);
+      return;
+    }
+    if (!response.ok) throw new Error(response.status);
+    const { predictions } = await response.json();
+    if (file !== selected) return;
+    show(predictions);
+  } catch {
+    say("The service did not answer. Check your connection and try again.", true);
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+function show(predictions) {
+  const top = predictions[0];
+  $("best").textContent = top.name;
+  say(top.probability < 0.5 ? "The model is not sure. Try a closer, sharper photo." : "");
+  $("list").replaceChildren(...predictions.map(p => {
+    const percent = (p.probability * 100).toFixed(1) + "%";
+    const item = document.createElement("li");
+    item.innerHTML = '<div class="row"><span></span><span></span></div><div class="track"><div class="fill"></div></div>';
+    const [name, value] = item.querySelectorAll("span");
+    name.textContent = p.name;
+    value.textContent = percent;
+    item.querySelector(".fill").style.width = percent;
+    return item;
+  }));
+  $("result").hidden = false;
+}
+</script>
+</body>
+</html>
