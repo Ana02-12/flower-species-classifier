@@ -127,3 +127,10 @@ sudo docker run -d --name flower --restart unless-stopped -p 8000:8000 flower-cl
 ```
 
 ![Prediction from the cloud service](images/cloud_predict.png)
+
+### 10.5: Web page
+- Added a web page (`app/static/index.html`), served by FastAPI at `/`.
+- Users can choose or drag in a photo and see the top 5 predictions with probability bars.
+- The page works on top of the same `/predict` endpoint, so the model is unchanged.
+
+![Web page](images/web_page.jpg)
