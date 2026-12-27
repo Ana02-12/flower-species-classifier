@@ -29,17 +29,35 @@ Python, PyTorch, FastAPI, Docker
 - [x] 07. Final pipeline: `train.py` and `predict.py`
 - [x] 08. FastAPI service
 - [x] 09. Docker
-- [ ] 10. Cloud deployment
+- [x] 10. Cloud deployment
 - [ ] 11. Documentation and submission
 
 ## Progress
-### 01. Project setup:** created the GitHub repo with the folder structure (`notebooks/`, `src/`, `app/`, `models/`) and `requirements.txt`; linked the Kaggle notebook to GitHub; checked the GPU environment (PyTorch 2.11, CUDA available); fixed the random seed.
-### 02. Exploratory data analysis:** the dataset has 12,753 train, 3,712 val and 7,382 test images (224x224, TFRecord); 104 classes, strongly imbalanced (18-782 images per class, median 88), with similar distribution in train and val. Because of the imbalance we will track macro F1 and test class weights; images vary in scale and background, so augmentation is planned.
-### 03. Data preparation and augmentations
+
+### 01. Project setup
+
+- Created the GitHub repo with the folder structure (`notebooks/`, `src/`, `app/`, `models/`) and `requirements.txt`.
+- Linked the Kaggle notebook to GitHub.
+- Checked the GPU environment (PyTorch 2.11, CUDA available) and fixed the random seed.
+
+### 02. Exploratory data analysis
+
+- The dataset has 12,753 train, 3,712 validation and 7,382 test images (224x224, TFRecord).
+- The 104 classes are strongly imbalanced (18-782 images per class, median 88), with a similar distribution in train and validation.
+- Because of the imbalance, I decided to track macro F1 and test class weights.
+- Images vary in scale and background, so augmentation was planned.
+
+### 03. Data preparation and augmentation
+
 - TFRecords are read once with TensorFlow; JPEG bytes are kept in memory and decoded by a PyTorch `Dataset`.
 - Added training augmentations (random resized crop, flip, rotation, color jitter) and ImageNet normalization.
 - Created train and validation `DataLoader`s (batch size 64) and computed softened class weights.
-### 04. Custom CNN.** Built a CNN with five convolutional blocks and trained it for 20 epochs with and without class weights (AdamW, cosine schedule, mixed precision). Tracked accuracy and macro F1 on validation. Best macro F1 is about 0.54 for both variants; accuracy is 0.63 without weights and 0.59 with weights. The F1 difference is within run-to-run noise. Best checkpoints are saved in `models/`.
+
+### 04. Custom CNN
+
+- Built a CNN with five convolutional blocks and trained it for 20 epochs with and without class weights (AdamW, cosine schedule, mixed precision).
+- Best validation macro F1 is about 0.54 for both variants; accuracy is 0.63 without weights and 0.59 with weights.
+- The F1 difference is within run-to-run noise. Best checkpoints are saved in `models/`.
 ### 05. ResNet18 transfer learning
 - Trained a new 104-class head on a frozen ImageNet ResNet18 for 5 epochs (validation macro F1 0.679).
 - Fine-tuned the whole network for 10 epochs with learning rate 1e-4: macro F1 0.888, accuracy 0.896.
@@ -53,6 +71,7 @@ Python, PyTorch, FastAPI, Docker
 - `src/train.py` reproduces the two-stage ResNet18 training (head, then the whole network) and saves the best checkpoint by validation macro F1 to `outputs/`. It was smoke-tested in Kaggle on a small subset.
 - `src/predict.py` loads `models/resnet18_finetuned.pth` and prints the top-5 classes for an image.
 - `src/class_names.json` contains the 104 class names, visually checked on selected classes.
+
 Install: `pip install -r requirements.txt` for prediction, `pip install -r requirements-train.txt` for training and notebooks.
 
 ```bash
@@ -75,7 +94,8 @@ python -m uvicorn app.main:app
 ```
 
 Then open http://127.0.0.1:8000/docs.
-### Stage 09: Docker
+
+### 09: Docker
 
 - Added a `Dockerfile` based on `python:3.14-slim` with CPU-only PyTorch.
 - Added `.dockerignore` so that only the service code, requirements and the selected model are copied.
@@ -89,3 +109,21 @@ docker run --rm -p 8000:8000 flower-classifier
 ```
 
 Then open http://127.0.0.1:8000/docs.
+
+### 10: Cloud deployment
+
+The service is deployed to a Yandex Cloud virtual machine (Ubuntu 24.04) as a Docker container.
+
+- API docs: http://84.201.156.91:8000/docs
+- `/health` and `/predict` were checked from an external computer
+
+Deployment steps on the server:
+
+```bash
+git clone https://github.com/Ana02-12/flower-species-classifier.git
+cd flower-species-classifier
+sudo docker build -t flower-classifier .
+sudo docker run -d --name flower --restart unless-stopped -p 8000:8000 flower-classifier
+```
+
+![Prediction from the cloud service](images/cloud_predict.png)
