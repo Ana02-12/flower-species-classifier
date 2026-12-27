@@ -2,6 +2,8 @@
 
 ML Zoomcamp 2026 — Capstone Project 1
 
+**Live demo:** https://flow.dazparts.com
+
 ## Problem Description
 Many people see a flower and do not know what it is called. Identifying it by hand takes time and some botanical knowledge, and different species can look very similar.
 
@@ -119,16 +121,22 @@ python src/train.py --data-dir data/tfrecords-jpeg-224x224
 - Built a CNN with five convolutional blocks and trained it for 20 epochs with and without class weights (AdamW, cosine schedule, mixed precision).
 - Best validation macro F1 is about 0.54 for both variants; accuracy is 0.63 without weights and 0.59 with weights.
 - The F1 difference is within run-to-run noise. Best checkpoints are saved in `models/`.
+
 ### 05. ResNet18 transfer learning
+
 - Trained a new 104-class head on a frozen ImageNet ResNet18 for 5 epochs (validation macro F1 0.679).
 - Fine-tuned the whole network for 10 epochs with learning rate 1e-4: macro F1 0.888, accuracy 0.896.
 - Class weights gave no improvement, so the unweighted fine-tuned model (`models/resnet18_finetuned.pth`) was selected.
+
 ### 06. Model comparison
+
 - Compared Custom CNN and fine-tuned ResNet18 on the validation set.
 - ResNet18: accuracy 0.896, macro F1 0.888. Custom CNN: accuracy 0.626, macro F1 0.538.
 - Analyzed per-class F1, class frequency and the most frequent confusions.
 - Selected ResNet18 for deployment.
+
 ### 07. train.py and predict.py
+
 - `src/train.py` reproduces the two-stage ResNet18 training (head, then the whole network) and saves the best checkpoint by validation macro F1 to `outputs/`. It was smoke-tested in Kaggle on a small subset.
 - `src/predict.py` loads `models/resnet18_finetuned.pth` and prints the top-5 classes for an image.
 - `src/class_names.json` contains the 104 class names, visually checked on selected classes.
@@ -139,6 +147,7 @@ Install: `pip install -r requirements.txt` for prediction, `pip install -r requi
 python src/predict.py path/to/image.jpg
 python src/train.py --data-dir path/to/tfrecords-jpeg-224x224
 ```
+
 ### 08. FastAPI service
 
 - Added `app/main.py`: the model and class names are loaded once at startup.
@@ -173,10 +182,10 @@ Then open http://127.0.0.1:8000/docs.
 
 ### 10. Cloud deployment
 
-The service is deployed to a Yandex Cloud virtual machine (Ubuntu 24.04) as a Docker container.
+The service is deployed to a virtual private server (Ubuntu 24.04) as a Docker container. It listens on local port 8001, and nginx serves it at `flow.dazparts.com`. It was first deployed to a Yandex Cloud virtual machine.
 
-- Web page: http://84.201.156.91:8000
-- API docs: http://84.201.156.91:8000/docs
+- Web page: https://flow.dazparts.com
+- API docs: https://flow.dazparts.com/docs
 - `/health` and `/predict` were checked from an external computer
 
 Deployment steps on the server:
@@ -185,18 +194,22 @@ Deployment steps on the server:
 git clone https://github.com/Ana02-12/flower-species-classifier.git
 cd flower-species-classifier
 sudo docker build -t flower-classifier .
-sudo docker run -d --name flower --restart unless-stopped -p 8000:8000 flower-classifier
+sudo docker run -d --name flower --restart unless-stopped --memory 450m -p 127.0.0.1:8001:8000 flower-classifier
 ```
 
-![Prediction from the cloud service](images/cloud_predict.png)
+The nginx site for the domain forwards requests to `http://127.0.0.1:8001`.
+
+![Prediction from the first cloud deployment](images/cloud_predict.png)
 
 ### 10.5. Web page
+
 - Added a web page (`app/static/index.html`), served by FastAPI at `/`.
 - Users can choose or drag in a photo and see the top 5 predictions with probability bars.
 - The page works on top of the same `/predict` endpoint, so the model is unchanged.
 
-![Web page](images/web_page.png)
+![Web page on flow.dazparts.com](images/domain_page.png)
 
 ### 11. Documentation and submission
+
 - Added setup, data download and training instructions to the README.
 - Checked that a fresh clone of the repository builds and runs with Docker.
