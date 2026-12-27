@@ -91,7 +91,7 @@ python src/train.py --data-dir data/tfrecords-jpeg-224x224
 - [x] 08. FastAPI service
 - [x] 09. Docker
 - [x] 10. Cloud deployment
-- [ ] 11. Documentation and submission
+- [x] 11. Documentation and submission
 
 ## Progress
 
@@ -196,3 +196,7 @@ sudo docker run -d --name flower --restart unless-stopped -p 8000:8000 flower-cl
 - The page works on top of the same `/predict` endpoint, so the model is unchanged.
 
 ![Web page](images/web_page.png)
+
+### 11. Documentation and submission
+- Added setup, data download and training instructions to the README.
+- Checked that a fresh clone of the repository builds and runs with Docker.
